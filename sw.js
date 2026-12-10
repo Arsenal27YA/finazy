@@ -1,5 +1,5 @@
-// Finazy service worker: приложение работает без интернета.
-// При каждом обновлении меняй номер версии ниже.
+// Finazy service worker: lets the app work offline.
+// Change the version number below with every update.
 const VERSION = 'finazy-1.0';
 const CORE = ['./', 'index.html', 'manifest.json', 'coin.png', 'favicon.png',
   'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
@@ -19,13 +19,13 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const isPage = req.mode === 'navigate' || req.destination === 'document';
   if (isPage) {
-    // Сначала сеть (чтобы получать обновления), без сети — из кэша.
+    // Network first (to get updates), cache when offline.
     e.respondWith(fetch(req).then(res => {
       const copy = res.clone(); caches.open(VERSION).then(c => c.put('index.html', copy)); return res;
     }).catch(() => caches.match('index.html')));
     return;
   }
-  // Картинки и библиотеки: сначала кэш, потом сеть.
+  // Images and libraries: cache first, then network.
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
     if (res.ok && (new URL(req.url).origin === location.origin || req.url.startsWith('https://cdnjs.cloudflare.com/'))) {
       const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy));
