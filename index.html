@@ -868,24 +868,31 @@ function parseVoice(s){const raw=String(s||'');let t=' '+raw.toLowerCase().repla
  const w=cur?S.wallets.find(x=>!x.cushion&&x.cur===cur):null;
  return{t:isIn?'in':'out',amt:r2(amt),cat,note,wid:w?w.id:undefined}}
 function setVst(msg){const p=$('#vst');if(p)p.textContent=msg}
-function stopRec(){if(rec){const r=rec;rec=null;r.onresult=r.onerror=r.onend=r.onstart=null;try{r.abort()}catch(e){}}const m=$('#vmic');if(m)m.classList.remove('on')}
-function startRec(){if(!SRC)return;stopRec();vDone=false;
- try{rec=new SRC();rec.lang={ru:'ru-RU',uk:'uk-UA',en:'en-US'}[UI.lang]||'ru-RU';rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
-  rec.onstart=()=>{const m=$('#vmic');if(m)m.classList.add('on');setVst('Говори…')};
-  rec.onresult=e=>{let s='';for(const r of e.results)s+=r[0].transcript;const i=$('#vt');if(i)i.value=s;
-   if(e.results[e.results.length-1].isFinal)setTimeout(()=>{const v=$('#vt');if(v&&v.value.trim()&&!vDone)voiceDone(v.value)},450)};
-  rec.onerror=e=>{const m=$('#vmic');if(m)m.classList.remove('on');
-   setVst(e.error==='not-allowed'||e.error==='service-not-allowed'?'Нет доступа к микрофону. Разреши его в настройках телефона.':e.error==='no-speech'?'Не услышал сумму. Скажи, например: «кофе 85»':'Микрофон здесь не работает. Нажми на поле ниже и на микрофон на клавиатуре.')};
-  rec.onend=()=>{const m=$('#vmic');if(m)m.classList.remove('on');rec=null;const v=$('#vt');if(!vDone&&v&&v.value.trim())voiceDone(v.value);else if(!vDone){const s=$('#vst');if(s&&s.textContent==='Говори…')s.textContent='Нажми на микрофон ещё раз'}};
-  rec.start()}catch(x){setVst('Микрофон здесь не работает. Нажми на поле ниже и на микрофон на клавиатуре.')}}
+let recOn=false,silT=0,maxT=0;
+function micUI(on){const m=$('#vmic');if(m)m.classList.toggle('on',on)}
+function endRec(){clearTimeout(silT);clearTimeout(maxT);if(rec&&recOn){try{rec.stop()}catch(e){try{rec.abort()}catch(x){}}}}
+function stopRec(){vDone=true;clearTimeout(silT);clearTimeout(maxT);if(rec){try{rec.abort()}catch(e){}try{rec.stop()}catch(e){}}recOn=false;micUI(false)}
+function getRec(){if(rec)return rec;const r=new SRC();r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ r.onstart=()=>{recOn=true;micUI(true);setVst('Говори…')};
+ r.onresult=e=>{let s='',fin=false;for(const x of e.results){s+=x[0].transcript;if(x.isFinal)fin=true}const i=$('#vt');if(i)i.value=s;
+  clearTimeout(silT);if(fin){endRec();setTimeout(()=>{const v=$('#vt');if(!vDone&&v&&v.value.trim())voiceDone(v.value)},900)}else silT=setTimeout(endRec,1500)};
+ r.onerror=e=>{recOn=false;micUI(false);if(vDone||e.error==='aborted')return;
+  setVst(e.error==='not-allowed'||e.error==='service-not-allowed'?'Нет доступа к микрофону. Разреши его в настройках телефона.':e.error==='no-speech'?'Не услышал сумму. Скажи, например: «кофе 85»':'Нажми на микрофон ещё раз')};
+ r.onend=()=>{recOn=false;clearTimeout(silT);clearTimeout(maxT);micUI(false);if(vDone)return;const v=$('#vt');
+  if(v&&v.value.trim())voiceDone(v.value);else{const s=$('#vst');if(s&&s.textContent==='Говори…')s.textContent='Нажми на микрофон ещё раз'}};
+ return rec=r}
+function startRec(){if(!SRC)return;if(recOn){endRec();return}
+ const r=getRec();r.lang={ru:'ru-RU',uk:'uk-UA',en:'en-US'}[UI.lang]||'ru-RU';vDone=false;const i=$('#vt');if(i)i.value='';const e=$('#ve');if(e)e.textContent='';
+ try{r.start();recOn=true;micUI(true);setVst('Говори…');maxT=setTimeout(endRec,10000)}
+ catch(x){try{r.abort()}catch(y){}rec=null;recOn=false;micUI(false);setVst('Нажми на микрофон ещё раз')}}
 function voiceDone(text){if(vDone)return;const p=parseVoice(text);if(!(p.amt>0)){const e=$('#ve');if(e)e.textContent='Не услышал сумму. Скажи, например: «кофе 85»';return}
- vDone=true;stopRec();const pre={t:p.t,amt:String(p.amt),cat:p.cat,note:p.note};if(p.wid)pre.wid=p.wid;openTx(null,pre);toast('Проверь и нажми «Добавить»')}
+ stopRec();const pre={t:p.t,amt:String(p.amt),cat:p.cat,note:p.note};if(p.wid)pre.wid=p.wid;openTx(null,pre);toast('Проверь и нажми «Добавить»')}
 function openVoice(){sheet(`<h3>Скажи, что купил и сколько</h3>
  <button type="button" class="vmic" id="vmic" aria-label="Слушать снова">${MIC}</button>
  <p class="vst" id="vst">${SRC?'Нажми на микрофон и говори':'Микрофон здесь не работает. Нажми на поле ниже и на микрофон на клавиатуре.'}</p>
  <p class="hint" style="text-align:center">Например: «кофе 85» или «получил 500 карманные»</p>
  <form id="vf"><label>Или напиши сюда<input id="vt" autocomplete="off" enterkeyhint="done"></label><p class="err" id="ve"></p><button class="primary">Готово</button></form>`,()=>{
- $('#vf').onsubmit=e=>{e.preventDefault();stopRec();vDone=false;voiceDone($('#vt').value)};
+ $('#vf').onsubmit=e=>{e.preventDefault();stopRec();vDone=false;voiceDone($('#vt').value)};vDone=false;
  $('#vmic').onclick=()=>{if(SRC)startRec();else $('#vt').focus()};
  if(!SRC)setTimeout(()=>$('#vt').focus(),100)})}
 
