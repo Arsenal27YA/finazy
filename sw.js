@@ -17,6 +17,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  if (req.url.startsWith('https://cloud.umami.is/')) return; // visitor counter: never cache
   const isPage = req.mode === 'navigate' || req.destination === 'document';
   if (isPage) {
     // Network first (to get updates), cache when offline.

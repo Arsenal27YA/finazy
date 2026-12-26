@@ -22,7 +22,11 @@ Author: **Arsenal27YA** · version 1.0 · released **December 8, 2026**
 2. iPhone: **Share** → **Add to Home Screen**. Android: **⋮** menu → **Add to Home screen**.
 
 ## Privacy
-All data is stored only on the user's phone and is never sent anywhere.
+All money data is stored only on the user's phone and is never sent anywhere.
+
+The app uses [Umami](https://umami.is) to anonymously count how many people open it (no cookies, no personal data, no money data).
+
+Voice input uses the phone's built-in speech service (Apple or Google).
 Make a backup now and then: **Settings** → **Backup and export** → **Download backup file**.
 
 ## Releasing an update
