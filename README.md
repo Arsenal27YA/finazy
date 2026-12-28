@@ -27,6 +27,8 @@ All money data is stored only on the user's phone and is never sent anywhere.
 The app uses [Umami](https://umami.is) to anonymously count how many people open it (no cookies, no personal data, no money data).
 
 Voice input uses the phone's built-in speech service (Apple or Google).
+
+Exchange rates update automatically once a day. [Rates By Exchange Rate API](https://www.exchangerate-api.com)
 Make a backup now and then: **Settings** → **Backup and export** → **Download backup file**.
 
 ## Releasing an update
