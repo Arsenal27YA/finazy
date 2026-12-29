@@ -131,12 +131,13 @@ button{cursor:pointer}
 .nav .fab{width:60px;height:60px;border-radius:20px;background:var(--g);color:#fff;margin:-26px auto 0;box-shadow:0 10px 24px -10px #00a862;justify-content:center}
 .nav .fab svg{width:30px;height:30px;stroke-width:2.4}
 </style>
+<style>.nav{-webkit-transform:translate3d(0,0,0);transform:translate3d(0,0,0);will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}</style>
 <nav class="nav" aria-label="Разделы"><div><span class="pill" id="pill" aria-hidden="true"></span>
 <button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Главная</button>
 <button data-v="hist"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>История</button>
 <button class="fab" id="fab" aria-label="Добавить операцию"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
 <button data-v="tools"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg>Инструменты</button>
-<button data-v="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5"/></svg>Настройки</button>
+<button data-v="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M21.2 12h-2.4M5.2 12H2.8M18.5 5.5l-1.7 1.7M7.2 16.8l-1.7 1.7M18.5 18.5l-1.7-1.7M7.2 7.2L5.5 5.5"/></svg><span class="nl">Настройки</span></button>
 </div></nav>
 
 <style>
@@ -675,7 +676,7 @@ function trNode(root,force){if(!root)return;if(root.nodeType===3){root=root.pare
   if(!force&&TW.get(n)===v)continue;if(!TO.has(n)||(!force&&TW.get(n)!==v))TO.set(n,v);const out=TRE?trStr(TO.get(n)):TO.get(n);if(v!==out)n.nodeValue=out;TW.set(n,out)}
  if(root.querySelectorAll){if(root.matches&&root.matches('[placeholder],[aria-label],[title],[alt]'))trEl(root,force);root.querySelectorAll('[placeholder],[aria-label],[title],[alt]').forEach(el=>trEl(el,force))}}
 new MutationObserver(ms=>{if(!TRE)return;for(const m of ms){if(m.type==='characterData')trNode(m.target);else m.addedNodes.forEach(x=>trNode(x))}}).observe(document.body,{childList:true,subtree:true,characterData:true});
-function applyLang(){trLoad();document.documentElement.lang=UI.lang;trNode(document.body,true);render();document.documentElement.classList.remove('tr-wait')}
+function applyLang(){setTimeout(()=>{try{navLabel()}catch(e){}},0);trLoad();document.documentElement.lang=UI.lang;trNode(document.body,true);render();document.documentElement.classList.remove('tr-wait')}
 async function aiTranslate(c){const st=$('#lgst');const say=(t,cls)=>{if(st){st.innerHTML='';const p=document.createElement('p');p.className=cls||'sgf';p.textContent=t;st.appendChild(p)}};
  let sm=null;try{sm=typeof claude!=='undefined'?await claude.use('sample'):null}catch(e){}
  if(!sm){say('Этот язык сейчас недоступен: Claude не отвечает. Выбери русский, украинский или английский.','err');return false}
@@ -1275,6 +1276,14 @@ let syncKey='';function setSync(k){syncKey=k;$('#sdot').className='sdot '+(k==='
  const m=$('#syncm');if(m)m.textContent=syncMsg}
 function afterLoad(){if(loaded)return;loaded=true;runRec(false);applyLock();if(!R.onb&&!S.txs.length)showOnb()}
 render();applyLock();applyLang();
+
+/* iPhone: панель внизу иногда «зависает» после клавиатуры или прокрутки — заставляем перерисовать */
+function fixFixed(){requestAnimationFrame(()=>{const n=$('.nav');if(!n)return;n.style.transform='translate3d(0,0,1px)';window.scrollTo(window.scrollX,window.scrollY);requestAnimationFrame(()=>{n.style.transform=''})})}
+document.addEventListener('focusout',e=>{if(e.target&&e.target.matches&&e.target.matches('input,textarea,select'))setTimeout(fixFixed,80)});
+if(window.visualViewport){visualViewport.addEventListener('resize',fixFixed)}
+let scT=0;addEventListener('scroll',()=>{clearTimeout(scT);scT=setTimeout(fixFixed,120)},{passive:true});
+function navLabel(){const s=$('.nav .nl');if(!s)return;s.textContent=UI.lang==='uk'?'Параметри':'Настройки';if(UI.lang!=='ru'&&UI.lang!=='uk')trNode(s,true)}
+navLabel();
 
 /* ===== Курсы валют: обновляются сами раз в день ===== */
 const FXURL='https://open.er-api.com/v6/latest/UAH';let fxBusy=false;
