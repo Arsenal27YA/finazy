@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -33,7 +33,7 @@ button{cursor:pointer}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<script>try{var u=JSON.parse(localStorage.getItem('finui')||'{}'),dd=document.documentElement;if(u.theme&&u.theme!=='auto')dd.setAttribute('data-theme',u.theme);if(u.anim===false)dd.classList.add('noanim');if(u.big)dd.classList.add('bigtxt');if(u.hide)dd.classList.add('hidesum');if(u.lang&&u.lang!=='ru'){dd.classList.add('tr-wait');setTimeout(function(){dd.classList.remove('tr-wait')},1500)}}catch(e){}</script>
+<script>try{var u=JSON.parse(localStorage.getItem('finui')||'{}'),dd=document.documentElement;if(u.theme&&u.theme!=='auto')dd.setAttribute('data-theme',u.theme);if(u.anim===false)dd.classList.add('noanim');if(u.big)dd.classList.add('bigtxt');if(u.hide)dd.classList.add('hidesum');var lg=u.lang||(localStorage.getItem('fin1')?'ru':'en');if(lg!=='ru'){dd.classList.add('tr-wait');setTimeout(function(){dd.classList.remove('tr-wait')},1500)}}catch(e){}</script>
 <script>try{var o=JSON.parse(localStorage.getItem('fin1')||'{}'),ps=o.profiles||[],p=ps.filter(function(x){return x.id===o.cur})[0]||ps[0],r=p?p.data||{}:o,l={};try{l=JSON.parse(localStorage.getItem('finlast2')||'{}')}catch(e){}var la=(r.lockAfter==null?60:r.lockAfter)*1000,ok=p&&l.p===p.id&&Date.now()-(l.t||0)<la;if((r.pin||ps.length>1)&&!ok)document.documentElement.classList.add('locked')}catch(e){}</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="18ebc741-1a50-4d5d-a10b-df067db8fc69"></script>
 </head>
@@ -567,7 +567,7 @@ function openGoal(){sheet(`<h3>Своя цель подушки</h3><form id="gf
  $('#gf').onsubmit=e=>{e.preventDefault();const v=num($('#gv').value);if(!(v>0))return;S.cGoal=v;save();close()}})}
 
 let syncMsg='Подключаюсь…',delArm='';
-const UIK='finui';let UI={theme:'auto',anim:true,big:false,hide:false,lang:'ru'};try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||'{}'))}catch(e){}
+const UIK='finui';let UI={theme:'auto',anim:true,big:false,hide:false,lang:(()=>{try{return localStorage.getItem('fin1')?'ru':'en'}catch(e){return 'en'}})()};try{Object.assign(UI,JSON.parse(localStorage.getItem(UIK)||'{}'))}catch(e){}
 const VT=document.documentElement.getAttribute('data-theme');
 function applyUI(){const d=document.documentElement;if(UI.theme==='auto'){if(VT)d.setAttribute('data-theme',VT);else d.removeAttribute('data-theme')}else d.setAttribute('data-theme',UI.theme);
  d.classList.toggle('noanim',!UI.anim);d.classList.toggle('bigtxt',!!UI.big);d.classList.toggle('hidesum',!!UI.hide);if(!UI.hide)d.classList.remove('peek')}
